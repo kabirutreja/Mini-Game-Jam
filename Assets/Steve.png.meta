@@ -113,14 +113,14 @@ TextureImporter:
         width: 464
         height: 470
       alignment: 9
-      pivot: {x: 0.48052552, y: 0.1283005}
+      pivot: {x: 0.48377126, y: 0.14111777}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 267fc877992df2640bded6c1c7253a23
-      internalID: -1315767497
+      spriteID: acaa5bcb303784545a55a29a6c273a3c
+      internalID: -1557269362
       vertices: []
       indices: 
       edges: []
@@ -134,14 +134,14 @@ TextureImporter:
         width: 90
         height: 106
       alignment: 9
-      pivot: {x: 0.5669345, y: 0.6989095}
+      pivot: {x: 0.5, y: 0.64207834}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 86a7cc54679e38c408dbe26861f3cb68
-      internalID: 825334648
+      spriteID: c78cd76b41fd3db4abfd33716338c3de
+      internalID: -115258388
       vertices: []
       indices: 
       edges: []
@@ -155,14 +155,14 @@ TextureImporter:
         width: 91
         height: 105
       alignment: 9
-      pivot: {x: 0.48345208, y: 0.70080394}
+      pivot: {x: 0.50000066, y: 0.6434314}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b0c1ac604495bdd4b8fc323f1850c586
-      internalID: -1879077003
+      spriteID: b96e507e7e66e1e488d3c7a9992bb61d
+      internalID: -1419864055
       vertices: []
       indices: 
       edges: []
@@ -176,14 +176,14 @@ TextureImporter:
         width: 306
         height: 166
       alignment: 9
-      pivot: {x: 0.5000002, y: 0.09174062}
+      pivot: {x: 0.5049219, y: 0.08266807}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 09c2f416257db124581a3b3df62f9337
-      internalID: -1368183044
+      spriteID: 52d155df812f23c4d9ccdfc64f06b49a
+      internalID: 93339948
       vertices: []
       indices: 
       edges: []
@@ -197,14 +197,14 @@ TextureImporter:
         width: 245
         height: 142
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 907ec8df5cbd67943b9e64c90166bb62
-      internalID: 889245815
+      spriteID: 1b34104f373038e46a95ee52a5d55b75
+      internalID: 1353532298
       vertices: []
       indices: 
       edges: []
@@ -218,14 +218,14 @@ TextureImporter:
         width: 382
         height: 66
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 58b3b5176f510c44aab4c291fe2396f6
-      internalID: -1546994558
+      spriteID: 843885eb2af542949b8716aae512ec78
+      internalID: 2127873569
       vertices: []
       indices: 
       edges: []
@@ -239,14 +239,14 @@ TextureImporter:
         width: 70
         height: 41
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 04b10091ab178f445a7d0c57dba7f293
-      internalID: -330893802
+      spriteID: afe3ae974819c8943bdffa08ffc877ce
+      internalID: 1733000918
       vertices: []
       indices: 
       edges: []
@@ -262,13 +262,13 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Steve_0: -1315767497
-      Steve_1: 825334648
-      Steve_2: -1879077003
-      Steve_3: -1368183044
-      Steve_4: 889245815
-      Steve_5: -1546994558
-      Steve_6: -330893802
+      Steve_0: -1557269362
+      Steve_1: -115258388
+      Steve_2: -1419864055
+      Steve_3: 93339948
+      Steve_4: 1353532298
+      Steve_5: 2127873569
+      Steve_6: 1733000918
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0
