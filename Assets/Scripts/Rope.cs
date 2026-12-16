@@ -25,6 +25,18 @@ public class Rope : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float bounceFactor = 0.1f;
     [SerializeField] private float correctionClamp = 0.1f;
     [SerializeField] private int collisionSegmentsInterval = 2;
+    [Header("Stretch Color")]
+    [SerializeField] private Color relaxedColor = Color.green;
+    [SerializeField] private Color stretchedColor = Color.red;
+    [SerializeField] private Color midColor = Color.yellow;
+    [SerializeField] private float stretchStart = 1.02f;
+    [SerializeField] private float stretchMax = 1.5f;
+    [SerializeField] private float colorSpeed = 0f;
+    public float Stretch { get; private set; } = 1f;
+    public float Tension => Mathf.InverseLerp(stretchStart, stretchMax, Stretch);
+    private float colorTension;
+    [SerializeField] private float relaxedGlow = 1.5f;
+[SerializeField] private float stretchedGlow = 5f;
 
     private RopeSegment[] segments;
     private Vector3[] drawPositions;
@@ -36,12 +48,7 @@ public class Rope : MonoBehaviour
     private void Awake()
     {
         lineRenderer = GetComponent<LineRenderer>();
-        if (lock1 == null || lock2 == null)
-        {
-            Debug.LogError("Rope: assign both Lock 1 and Lock 2.", this);
-            enabled = false;
-            return;
-        }
+        
 
         segmentCount = Mathf.Max(2, segmentCount);
         segments = new RopeSegment[segmentCount];
@@ -75,6 +82,32 @@ public class Rope : MonoBehaviour
             if (i % interval == 0 || i == constraintIterations - 1)
                 HandleCollisions();
         }
+        UpdateStretch();
+    }
+    private void UpdateStretch()
+    {
+        float length = 0f;
+        for (int i = 0; i < segments.Length - 1; i++)
+            length += Vector2.Distance(segments[i].posNow, segments[i + 1].posNow);
+
+        float restTotal = restLength * (segments.Length - 1);
+        Stretch = restTotal > 0.00001f ? length / restTotal : 1f;
+    }
+
+    private void UpdateColor()
+    {
+        colorTension = Mathf.Lerp(colorTension, Tension, 1f - Mathf.Exp(-colorSpeed * Time.deltaTime));
+        Color color = colorTension < 0.5f
+            ? Color.Lerp(relaxedColor, midColor, colorTension * 2f)
+            : Color.Lerp(midColor, stretchedColor, (colorTension - 0.5f) * 2f);
+
+        lineRenderer.startColor = Color.white;
+lineRenderer.endColor = Color.white;
+
+float glow = Mathf.Lerp(relaxedGlow, stretchedGlow, colorTension);
+Color glowColor = color * glow;
+glowColor.a = color.a;
+lineRenderer.material.color = glowColor;
     }
 
     private void LateUpdate()
@@ -83,10 +116,11 @@ public class Rope : MonoBehaviour
         for (int i = 0; i < segments.Length; i++)
             drawPositions[i] = new Vector3(segments[i].posNow.x, segments[i].posNow.y, z);
 
-        // Keep the visible ends attached between physics steps
+        
         drawPositions[0] = lock1.transform.position;
         drawPositions[segments.Length - 1] = lock2.transform.position;
         lineRenderer.SetPositions(drawPositions);
+        UpdateColor();
     }
 
     private void PinEnds()
