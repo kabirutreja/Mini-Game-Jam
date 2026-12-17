@@ -37,6 +37,22 @@ public class Rope : MonoBehaviour
     private float colorTension;
     [SerializeField] private float relaxedGlow = 1.5f;
 [SerializeField] private float stretchedGlow = 5f;
+[Header("Wiggle")]
+    [SerializeField] private float calmWiggle = 0.03f;
+    [SerializeField] private float stretchedWiggle = 0.15f;
+    [SerializeField] private float waveCount = 3f;
+    [SerializeField] private float calmWiggleSpeed = 2f;
+    [SerializeField] private float stretchedWiggleSpeed = 10f;
+    [Header("Shake")]
+    [SerializeField, Range(0f, 1f)] private float shakeStart = 0.75f;
+    [SerializeField] private float shakeAmount = 0.08f;
+    [SerializeField] private float shakeSpeed = 25f;
+    [Header("Sparkles")]
+    public ParticleSystem sparks;
+     [SerializeField] private ParticleSystem burst;
+    [SerializeField, Range(0f, 1f)] private float sparkStart = 0.3f;
+    
+    private float wavePhase;
 
     private RopeSegment[] segments;
     private Vector3[] drawPositions;
@@ -44,6 +60,9 @@ public class Rope : MonoBehaviour
     private ContactFilter2D filter;
     private readonly Collider2D[] hits = new Collider2D[16];
     private float restLength;
+    [SerializeField] private float hideDistance = 10f;
+    [SerializeField] private float showDistance = 9.5f;
+    private bool isHidden;
 
     private void Awake()
     {
@@ -65,6 +84,76 @@ public class Rope : MonoBehaviour
 
         lineRenderer.useWorldSpace = true;
         lineRenderer.positionCount = segmentCount;
+        //CreateSparks();
+    }
+    private void Start()
+{
+    float distance = Vector2.Distance(lock1.transform.position, lock2.transform.position);
+    //it's false at start
+    isHidden = distance > hideDistance;
+    lineRenderer.enabled = !isHidden;
+}
+
+private void UpdateVisibility()
+{
+    float distance = Vector2.Distance(lock1.transform.position, lock2.transform.position);
+
+    if (!isHidden && distance > hideDistance)
+    {
+        isHidden = true;
+        lineRenderer.enabled = false;
+        colorTension = 0f;
+
+        sparks.Stop();
+        
+        {
+            burst.transform.position = drawPositions[segments.Length / 2];
+            burst.Play();
+        }
+    }
+    else if (isHidden && distance < showDistance)
+    {
+        isHidden = false;
+        lineRenderer.enabled = true;
+    }
+}
+    private void ApplyWiggle()
+    {
+        float t = colorTension;
+        wavePhase += Mathf.Lerp(calmWiggleSpeed, stretchedWiggleSpeed, t) * Time.deltaTime;
+
+        float amplitude = Mathf.Lerp(calmWiggle, stretchedWiggle, t);
+        float shake = Mathf.InverseLerp(shakeStart, 1f, t) * shakeAmount;
+
+        int last = segments.Length - 1;
+        for (int i = 1; i < last; i++)
+        {
+            Vector2 tangent = (segments[i + 1].posNow - segments[i - 1].posNow).normalized;
+            Vector2 normal = new Vector2(-tangent.y, tangent.x);
+
+            float u = i / (float)last;
+            float envelope = Mathf.Sin(u * Mathf.PI); 
+            float wave = Mathf.Sin(u * waveCount * 2f * Mathf.PI - wavePhase) * amplitude;
+            float jitter = (Mathf.PerlinNoise(u * 8f, Time.time * shakeSpeed) - 0.5f) * 2f * shake;
+
+            drawPositions[i] += (Vector3)(normal * ((wave + jitter) * envelope));
+        }
+    }
+
+    private void UpdateSparks()
+    { 
+
+        sparks.transform.position = drawPositions[segments.Length / 2];
+
+    bool shouldPlay = !isHidden && colorTension >= sparkStart;
+    if (shouldPlay && !sparks.isEmitting)
+            {
+            sparks.Play();
+            }
+    else if (!shouldPlay && sparks.isEmitting)
+        {
+            sparks.Stop();
+        }
     }
 
     private void FixedUpdate()
@@ -112,6 +201,11 @@ lineRenderer.material.color = glowColor;
 
     private void LateUpdate()
     {
+        UpdateVisibility();
+        if (isHidden)
+        {
+            return;
+        }
         float z = lock1.transform.position.z;
         for (int i = 0; i < segments.Length; i++)
             drawPositions[i] = new Vector3(segments[i].posNow.x, segments[i].posNow.y, z);
@@ -119,8 +213,14 @@ lineRenderer.material.color = glowColor;
         
         drawPositions[0] = lock1.transform.position;
         drawPositions[segments.Length - 1] = lock2.transform.position;
-        lineRenderer.SetPositions(drawPositions);
+        
         UpdateColor();
+        ApplyWiggle();
+        lineRenderer.SetPositions(drawPositions);
+        //Vector3 middle = drawPositions[segments.Length / 2];
+        //sparks.transform.position = middle;
+        //burst.transform.position = middle;
+        UpdateSparks();
     }
 
     private void PinEnds()
