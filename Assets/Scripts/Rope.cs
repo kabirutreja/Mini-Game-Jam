@@ -1,6 +1,4 @@
-using System.Xml.Schema;
-using System;
-using System.Drawing;
+
 using UnityEngine;
 
 public class Rope : MonoBehaviour
@@ -219,7 +217,7 @@ private void UpdateVisibility()
         Color glowColor = color * glow;
         if (flashTimer>0f)
         {
-            glowColor = color.Lerp(glowColor, flashColor*flashGlow,flashTimer/flashDuration);
+            glowColor = Color.Lerp(glowColor, flashColor*flashGlow,flashTimer/flashDuration);
             flashTimer -= Time.deltaTime;
         }
         glowColor.a = color.a;

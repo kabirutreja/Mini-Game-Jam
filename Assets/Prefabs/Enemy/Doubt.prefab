@@ -314,3 +314,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 752ba21d0222212498c8df36ec3205ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxHealth: 3
+  moveSpeed: 1.5
+  playerStunTime: 1
+  ropeTouchDistance: 0.1
+  pushSpeed: 6
+  pushTime: 0.2
+  stunTime: 1
+  hitCooldown: 1.5
+  sprite:
+  - {fileID: 8623812551708575636}
+  - {fileID: 8623812551285784442}
+  hitColor: {r: 1, g: 0, b: 0, a: 1}
+  explosion: {fileID: 7331534160483745059, guid: 8e2db8c2b84416e45951debb61c23820, type: 3}

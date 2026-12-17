@@ -1,7 +1,5 @@
 
-using System.Numerics;
-using System.Threading.Tasks.Dataflow;
-using System.Threading;
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,7 +14,7 @@ public class Doubt : MonoBehaviour
     public float pushTime = 0.2f;
     public float stunTime = 1f;
     public float hitCooldown = 1.5f;
-    public SpriteRenderer sprite;
+    public SpriteRenderer[] sprite;
     public Color hitColor = Color.red;
     public ParticleSystem explosion;
     private Transform player1, player2;
@@ -32,6 +30,7 @@ public class Doubt : MonoBehaviour
     // Start is called before the first frame update
     public void Init(Transform p1, Transform p2, Rope r)
     {
+
         player1 = p1;
         player2 = p2;
         rope = r;
@@ -40,9 +39,12 @@ public class Doubt : MonoBehaviour
     // Update is called once per frame
     private void Awake()
     {
+        rope = FindFirstObjectByType<Rope>();
+        player1 = GameObject.FindGameObjectWithTag("p1").transform;
+        player2 = GameObject.FindGameObjectWithTag("p2").transform;
         rb = GetComponent<Rigidbody2D>();
         health = maxHealth;
-        normalColor = sprite.color;
+        normalColor = Color.white;
     }
     private void FixedUpdate()
     {
@@ -76,7 +78,7 @@ public class Doubt : MonoBehaviour
         rope.Flash();
         if (health <= 0)
         {
-            Instantiate(explosion, TransformBlock.position, Quaternion.Identity);
+            Instantiate(explosion, transform.position, Quaternion.identity);
             Destroy(gameObject);
             return;
         }
@@ -89,14 +91,20 @@ public class Doubt : MonoBehaviour
     private IEnumerator PushAndStun(Vector2 direction)
     {
         stunned = true;
-        if (sprite != null) sprite.color = hitColor;
-
+        foreach (SpriteRenderer item in sprite)
+    {
+        item.color = hitColor;
+    }
+        
         pushVelocity = direction * pushSpeed;
         yield return new WaitForSeconds(pushTime);
         pushVelocity = Vector2.zero;
         yield return new WaitForSeconds(stunTime);
-
-        if (sprite != null) sprite.color = normalColor;
+        
+         foreach (SpriteRenderer item in sprite)
+    {
+        item.color = normalColor;
+    }
         stunned = false;
     }
 
@@ -104,7 +112,7 @@ public class Doubt : MonoBehaviour
     {
         if (stunned) return;
         PlayerStun player = other.GetComponentInParent<PlayerStun>();
-        if (player != null) player.Stun(playerStunTime);
+        //player.Stun(playerStunTime);
     }
 
     private void OnDrawGizmosSelected()
