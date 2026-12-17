@@ -1,6 +1,8 @@
+using System.Xml.Schema;
+using System;
+using System.Drawing;
 using UnityEngine;
 
-[RequireComponent(typeof(LineRenderer))]
 public class Rope : MonoBehaviour
 {
     [Header("End Points")]
@@ -53,6 +55,12 @@ public class Rope : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float sparkStart = 0.3f;
     
     private float wavePhase;
+    [Header("Hit Flash")]
+    public Color flashColor = Color.white;
+    public float flashGlow = 8f;
+    public float flashDuration = 0.25f;
+    private float flashTimer;
+    public bool IsVisible => !isHidden;
 
     private RopeSegment[] segments;
     private Vector3[] drawPositions;
@@ -62,7 +70,23 @@ public class Rope : MonoBehaviour
     private float restLength;
     [SerializeField] private float hideDistance = 10f;
     [SerializeField] private float showDistance = 9.5f;
-    private bool isHidden;
+    public bool isHidden;
+    public void Flash()
+    {
+        flashTimer = flashDuration;
+    }
+    public float DistanceTo(Vector2 point)
+    {
+        float best = float.MaxValue;
+        for (int i = 0; i < segments.Length - 1; i++)
+        {
+            Vector2 a = segments[i].posNow;
+            Vector2 ab = segments[i + 1].posNow - a;
+            float t = ab.sqrMagnitude > 0f? Mathf.Clamp01(Vector2.Dot(point - a, ab) / ab.sqrMagnitude) : 0f;
+            best = Mathf.Min(best, Vector2.Distance(point, a + ab * t));
+        }
+        return best;
+    }
 
     private void Awake()
     {
@@ -78,9 +102,7 @@ public class Rope : MonoBehaviour
         for (int i = 0; i < segmentCount; i++)
             segments[i] = new RopeSegment(Vector2.Lerp(a, b, i / (float)(segmentCount - 1)));
 
-        restLength = autoLength
-            ? Vector2.Distance(a, b) * slack / (segmentCount - 1)
-            : segmentLength;
+        restLength = autoLength ? Vector2.Distance(a, b) * slack / (segmentCount - 1): segmentLength;
 
         lineRenderer.useWorldSpace = true;
         lineRenderer.positionCount = segmentCount;
@@ -88,6 +110,8 @@ public class Rope : MonoBehaviour
     }
     private void Start()
 {
+    sparks.Stop();
+    burst.Stop();
     float distance = Vector2.Distance(lock1.transform.position, lock2.transform.position);
     //it's false at start
     isHidden = distance > hideDistance;
@@ -106,10 +130,10 @@ private void UpdateVisibility()
 
         sparks.Stop();
         
-        {
+            burst.Stop();
             burst.transform.position = drawPositions[segments.Length / 2];
             burst.Play();
-        }
+        
     }
     else if (isHidden && distance < showDistance)
     {
@@ -186,17 +210,20 @@ private void UpdateVisibility()
     private void UpdateColor()
     {
         colorTension = Mathf.Lerp(colorTension, Tension, 1f - Mathf.Exp(-colorSpeed * Time.deltaTime));
-        Color color = colorTension < 0.5f
-            ? Color.Lerp(relaxedColor, midColor, colorTension * 2f)
-            : Color.Lerp(midColor, stretchedColor, (colorTension - 0.5f) * 2f);
+        Color color = colorTension < 0.5f? Color.Lerp(relaxedColor, midColor, colorTension * 2f) : Color.Lerp(midColor, stretchedColor, (colorTension - 0.5f) * 2f);
 
         lineRenderer.startColor = Color.white;
-lineRenderer.endColor = Color.white;
+        lineRenderer.endColor = Color.white;
 
-float glow = Mathf.Lerp(relaxedGlow, stretchedGlow, colorTension);
-Color glowColor = color * glow;
-glowColor.a = color.a;
-lineRenderer.material.color = glowColor;
+        float glow = Mathf.Lerp(relaxedGlow, stretchedGlow, colorTension);
+        Color glowColor = color * glow;
+        if (flashTimer>0f)
+        {
+            glowColor = color.Lerp(glowColor, flashColor*flashGlow,flashTimer/flashDuration);
+            flashTimer -= Time.deltaTime;
+        }
+        glowColor.a = color.a;
+        lineRenderer.material.color = glowColor;
     }
 
     private void LateUpdate()
@@ -252,7 +279,6 @@ lineRenderer.material.color = glowColor;
             Vector2 delta = segments[i + 1].posNow - segments[i].posNow;
             float distance = delta.magnitude;
             if (distance < 0.00001f) continue;
-
             Vector2 correction = delta * ((distance - restLength) / distance);
             segments[i].posNow += correction * (weightA / total);
             segments[i + 1].posNow -= correction * (weightB / total);
