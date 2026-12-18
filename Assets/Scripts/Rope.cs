@@ -73,17 +73,28 @@ public class Rope : MonoBehaviour
     {
         flashTimer = flashDuration;
     }
-    public float DistanceTo(Vector2 point)
+    public Vector2 ClosestPoint(Vector2 point)
     {
         float best = float.MaxValue;
+        Vector2 bestPoint = point;
         for (int i = 0; i < segments.Length - 1; i++)
         {
             Vector2 a = segments[i].posNow;
             Vector2 ab = segments[i + 1].posNow - a;
-            float t = ab.sqrMagnitude > 0f? Mathf.Clamp01(Vector2.Dot(point - a, ab) / ab.sqrMagnitude) : 0f;
-            best = Mathf.Min(best, Vector2.Distance(point, a + ab * t));
+            float t = ab.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(point - a, ab) / ab.sqrMagnitude) : 0f;
+            Vector2 p = a + ab * t;
+            float d = Vector2.Distance(point, p);
+            if (d < best) 
+            {
+                best = d; bestPoint = p; 
+            }
         }
-        return best;
+    return bestPoint;
+    }
+
+    public float DistanceTo(Vector2 point)
+    {
+        return Vector2.Distance(point, ClosestPoint(point));
     }
 
     private void Awake()
