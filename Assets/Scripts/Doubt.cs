@@ -34,6 +34,10 @@ public class Doubt : MonoBehaviour
     private bool stunned;
     private float nextHitTime;
     private Vector2 pushVelocity;
+    public float chaseRange = 6f;
+    private Camera mainCam;
+
+
 
     
     // Start is called before the first frame update
@@ -54,6 +58,8 @@ public class Doubt : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         health = maxHealth;
         UpdateTint();
+        mainCam = Camera.main;
+
     }
     private void FixedUpdate()
     {
@@ -62,11 +68,18 @@ public class Doubt : MonoBehaviour
             rb.MovePosition(rb.position + pushVelocity * Time.fixedDeltaTime);
             return;
         }
-        Vector2 pos = rb.position;
-        Vector2 a = player1.position;
-        Vector2 b = player2.position;
-        Vector2 target = (a - pos).sqrMagnitude < (b - pos).sqrMagnitude ? a : b;
-        rb.MovePosition(Vector2.MoveTowards(pos, target, moveSpeed * Time.fixedDeltaTime));
+        Vector3 viewPos = mainCam.WorldToViewportPoint(rb.position);
+        bool isOnScreen = viewPos.x >= 0f && viewPos.x <= 1f && viewPos.y >= 0f && viewPos.y <= 1f && viewPos.z > 0f;
+
+        if (isOnScreen)
+        {
+            Vector2 pos = rb.position;
+            Vector2 a = player1.position;
+            Vector2 b = player2.position;
+         Vector2 target = (a - pos).sqrMagnitude < (b - pos).sqrMagnitude ? a : b;
+            rb.MovePosition(Vector2.MoveTowards(pos, target, moveSpeed * Time.fixedDeltaTime));
+        }
+
     }
     private void Update()
     {
