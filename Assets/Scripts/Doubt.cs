@@ -1,5 +1,4 @@
 
-
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,8 +14,18 @@ public class Doubt : MonoBehaviour
     public float stunTime = 1f;
     public float hitCooldown = 1.5f;
     public SpriteRenderer[] sprite;
+    public Transform visual;
+    public Color lowHealthColor = new Color(1f, 0.45f, 0.45f);
+    public float shakeAmount = 0.12f;
+    public float shakeTime = 0.25f;
     public Color hitColor = Color.red;
+    public ParticleSystem hiteffect;
     public ParticleSystem explosion;
+    public AudioClip hitSound;
+    public AudioClip deathSound;
+    public float hitScreenShake = 0.05f;
+    public float finalScreenShake = 0.3f;
+    public float finalShakeTime = 0.3f;
     private Transform player1, player2;
     private Rope rope;
     private Rigidbody2D rb;
@@ -44,7 +53,7 @@ public class Doubt : MonoBehaviour
         player2 = GameObject.FindGameObjectWithTag("p2").transform;
         rb = GetComponent<Rigidbody2D>();
         health = maxHealth;
-        normalColor = Color.white;
+        UpdateTint();
     }
     private void FixedUpdate()
     {
@@ -61,6 +70,11 @@ public class Doubt : MonoBehaviour
     }
     private void Update()
     {
+        if (health == 1 && !stunned)
+        {
+            Color pulse = Color.Lerp(normalColor, hitColor,Mathf.PingPong(Time.time * 3f,1f) * 0.6f);
+            SetColor(pulse);
+        }
         if (rope == null || health <= 0 || stunned || Time.time <  nextHitTime)
         {
             return;
@@ -76,35 +90,64 @@ public class Doubt : MonoBehaviour
         nextHitTime = Time.time + hitCooldown;
         health--;
         rope.Flash();
+        Vector2 hitPoint = rope.ClosestPoint(transform.position);
+        Instantiate(hiteffect, hitPoint, Quaternion.identity);
+        CombatFeedback fx = CombatFeedback.Instance;
         if (health <= 0)
         {
             Instantiate(explosion, transform.position, Quaternion.identity);
+            fx.PlaySound(deathSound);
+            fx.Shake(finalScreenShake, finalShakeTime);
+            fx.SlowMo();
             Destroy(gameObject);
             return;
         }
+        fx.PlaySound(hitSound);
+        fx.Shake(hitScreenShake, 0.1f);
+        UpdateTint();
         Vector2 line = (player2.position - player1.position).normalized;
         Vector2 side = new Vector2(-line.y, line.x) * (Random.value < 0.5f ? -1f : 1f);
         StartCoroutine(PushAndStun(side));
+        StartCoroutine(ShakeVisual());
 
+        
+    }
+    private void UpdateTint()
+    {
+        float lost = 1f - health/(float) maxHealth;
+        normalColor = Color.Lerp(Color.white, lowHealthColor, lost);
+        SetColor(normalColor);
+    }
+     private void SetColor(Color c)
+    {
+        foreach (SpriteRenderer item in sprite)
+            if (item != null) item.color = c;
+    }
+    private IEnumerator ShakeVisual()
+    {
+        Transform v = visual;
+        Vector3 origin = v.localPosition;
+        float t = 0f;
+        while (t < shakeTime)
+        {
+            t += Time.unscaledDeltaTime;
+            v.localPosition = origin + (Vector3)(Random.insideUnitCircle * shakeAmount);
+            yield return null;
+        }
+        v.localPosition = origin;
         
     }
     private IEnumerator PushAndStun(Vector2 direction)
     {
         stunned = true;
-        foreach (SpriteRenderer item in sprite)
-    {
-        item.color = hitColor;
-    }
+        SetColor(hitColor);
         
         pushVelocity = direction * pushSpeed;
         yield return new WaitForSeconds(pushTime);
         pushVelocity = Vector2.zero;
         yield return new WaitForSeconds(stunTime);
         
-         foreach (SpriteRenderer item in sprite)
-    {
-        item.color = normalColor;
-    }
+         SetColor(normalColor);
         stunned = false;
     }
 

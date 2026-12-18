@@ -325,5 +325,15 @@ MonoBehaviour:
   sprite:
   - {fileID: 8623812551708575636}
   - {fileID: 8623812551285784442}
+  visual: {fileID: 8623812552826280787}
+  lowHealthColor: {r: 1, g: 0.45, b: 0.45, a: 1}
+  shakeAmount: 0.12
+  shakeTime: 0.25
   hitColor: {r: 1, g: 0, b: 0, a: 1}
+  hiteffect: {fileID: 3124467517051355568, guid: 50a810bfd70577b41a2d43ae0241ea2d, type: 3}
   explosion: {fileID: 7331534160483745059, guid: 8e2db8c2b84416e45951debb61c23820, type: 3}
+  hitSound: {fileID: 0}
+  deathSound: {fileID: 0}
+  hitScreenShake: 0.05
+  finalScreenShake: 0.3
+  finalShakeTime: 0.3

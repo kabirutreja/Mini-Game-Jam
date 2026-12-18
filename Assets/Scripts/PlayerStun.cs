@@ -20,7 +20,7 @@ public class PlayerStun : MonoBehaviour
     {
        if (!busy)
        {
-            //StartCoroutine(Run(duration));
+            StartCoroutine(Run(duration));
        } 
     }
     private IEnumerator Run(float duration)
