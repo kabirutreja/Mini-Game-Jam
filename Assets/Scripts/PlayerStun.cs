@@ -1,6 +1,5 @@
 
-using System.Xml.Schema;
-using System;
+
 using System.Threading;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,6 +10,13 @@ using UnityEngine.Rendering.Universal;
 public class PlayerStun : MonoBehaviour
 {
     //public float safeTime = 1.5f;
+    public float deathTimeScale = 0.2f;
+    public bool restoreTimeAfterTransition = true;
+    public Camera targetCamera;
+    public float minCameraRollAngle = 10f;
+    public float maxCameraRollAngle = 22f;
+    public float cameraZoomAmount = 1.2f;
+
     private PlayerWalk walk;
     private Animator animator;
     private bool isDead;
@@ -34,6 +40,7 @@ public class PlayerStun : MonoBehaviour
     {
         walk = GetComponent<PlayerWalk>();
         animator = GetComponent<Animator>();
+        targetCamera = Camera.main;
     }
     void Start()
     {
@@ -50,6 +57,8 @@ public class PlayerStun : MonoBehaviour
             return;
         }
         isDead = true;
+        Time.timeScale = deathTimeScale;
+        Time.fixedDeltaTime = 0.02f *Time.timeScale;
         deathParticles.transform.position = transform.position;
         deathParticles.Play();
         walk.enabled = false;
@@ -73,6 +82,18 @@ public class PlayerStun : MonoBehaviour
         float startCon = 20.1f;
         float startExp = 0f;
         float startChrom = 0f;
+        Quaternion startCamRot = Quaternion.identity;
+        Quaternion targetCamRot = Quaternion.identity;
+        float startCamZoom = 0f;
+        float targetCamZoom = 0f;
+        startCamRot = targetCamera.transform.rotation;
+        float direction = Random.value>0.5f ? 1f : -1f;
+        float randomTilt = Random.Range(minCameraRollAngle,maxCameraRollAngle) * direction;
+        targetCamRot = startCamRot * Quaternion.Euler(0f,0f,randomTilt);
+       
+        startCamZoom = targetCamera.orthographicSize;
+
+        targetCamZoom = Mathf.Max(0.5f, startCamZoom-cameraZoomAmount);
         float elapsed = 0f;
         while(elapsed < transitionDuration)
         {
@@ -84,6 +105,8 @@ public class PlayerStun : MonoBehaviour
             colorAdjustments.contrast.value = Mathf.Lerp(startCon,deathContrast,t);
             colorAdjustments.postExposure.value = Mathf.Lerp(startExp,deathPostExposure,t);
             chromaticAberration.intensity.value = Mathf.Lerp(startChrom,deathChromaticAberration,t);
+            targetCamera.transform.rotation = Quaternion.Slerp(startCamRot,targetCamRot,t);
+            targetCamera.orthographicSize = Mathf.Lerp(startCamZoom,targetCamZoom,t);
             yield return null;
         }
         vignette.color.value = deathVignetteColor;
@@ -92,6 +115,22 @@ public class PlayerStun : MonoBehaviour
         colorAdjustments.contrast.value = deathContrast;
         colorAdjustments.postExposure.value = deathPostExposure;
         chromaticAberration.intensity.value = deathChromaticAberration;
+        if (restoreTimeAfterTransition)
+        {
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+        }
+        yield return new WaitForSecondsRealtime(1f);
+        float resetElapsed = 0f;
+        while(resetElapsed < 1f)
+        {
+            resetElapsed += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f,1f,resetElapsed/1f);
+            targetCamera.transform.rotation = Quaternion.Slerp(targetCamRot,startCamRot,t);
+            yield return null;
+        }
+        targetCamera.transform.rotation = startCamRot;
+        targetCamera.orthographicSize = startCamZoom;
     }
     
 }

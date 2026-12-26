@@ -36,6 +36,7 @@ public class Doubt : MonoBehaviour
     private Vector2 pushVelocity;
     public float chaseRange = 6f;
     private Camera mainCam;
+    public CombatFeedback fx;
 
 
 
@@ -105,7 +106,7 @@ public class Doubt : MonoBehaviour
         rope.Flash();
         Vector2 hitPoint = rope.ClosestPoint(transform.position);
         Instantiate(hiteffect, hitPoint, Quaternion.identity);
-        CombatFeedback fx = CombatFeedback.Instance;
+        fx = CombatFeedback.Instance;
         if (health <= 0)
         {
             Instantiate(explosion, transform.position, Quaternion.identity);
