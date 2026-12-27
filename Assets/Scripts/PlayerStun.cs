@@ -82,7 +82,7 @@ public class PlayerStun : MonoBehaviour
     // Update is called once per frame
     public void stun(float duration = 0f)
     {
-        go.enabled = true;
+        
         if (isDead)
         {
             return;
@@ -146,6 +146,7 @@ public class PlayerStun : MonoBehaviour
         colorAdjustments.contrast.value = deathContrast;
         colorAdjustments.postExposure.value = deathPostExposure;
         chromaticAberration.intensity.value = deathChromaticAberration;
+        go.SetActive(true);
         if (restoreTimeAfterTransition)
         {
             Time.timeScale = 1f;
@@ -162,6 +163,7 @@ public class PlayerStun : MonoBehaviour
         }
         targetCamera.transform.rotation = startCamRot;
         targetCamera.orthographicSize = startCamZoom;
+        
     }
     void Update()
     {

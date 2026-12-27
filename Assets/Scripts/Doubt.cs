@@ -175,7 +175,7 @@ public class Doubt : MonoBehaviour
     {
         if (stunned) return;
         PlayerStun player = other.GetComponentInParent<PlayerStun>();
-        player.stun(playerStunTime);
+        if(player!=null)player.stun(playerStunTime);
     }
 
     private void OnDrawGizmosSelected()
