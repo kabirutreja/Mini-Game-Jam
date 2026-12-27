@@ -37,6 +37,8 @@ public class Doubt : MonoBehaviour
     public float chaseRange = 6f;
     private Camera mainCam;
     public CombatFeedback fx;
+    public finishgame fg;
+    private Animator anim;
 
 
 
@@ -60,6 +62,7 @@ public class Doubt : MonoBehaviour
         health = maxHealth;
         UpdateTint();
         mainCam = Camera.main;
+        anim = GetComponent<Animator>();
 
     }
     private void FixedUpdate()
@@ -109,6 +112,7 @@ public class Doubt : MonoBehaviour
         fx = CombatFeedback.Instance;
         if (health <= 0)
         {
+            fg.enemykilled++;
             Instantiate(explosion, transform.position, Quaternion.identity);
             fx.PlaySound(deathSound);
             fx.Shake(finalScreenShake, finalShakeTime);
@@ -158,8 +162,10 @@ public class Doubt : MonoBehaviour
         
         pushVelocity = direction * pushSpeed;
         yield return new WaitForSeconds(pushTime);
+        anim.SetBool("walk",false);
         pushVelocity = Vector2.zero;
         yield return new WaitForSeconds(stunTime);
+        anim.SetBool("walk",true);
         
          SetColor(normalColor);
         stunned = false;

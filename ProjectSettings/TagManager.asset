@@ -6,6 +6,8 @@ TagManager:
   tags:
   - p1
   - p2
+  - FxTemporaire
+  - Enemy
   layers:
   - Default
   - TransparentFX

@@ -6,7 +6,9 @@ public class finishgame : MonoBehaviour
 {
     [SerializeField]public float enemykilled = 0;
     [SerializeField]public float targetenemy = 3;
-    
+    public sceneManager sm;
+
+
     // Start is called before the first frame update
     void Start()
     {
@@ -16,6 +18,12 @@ public class finishgame : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if (enemykilled == targetenemy)
+        {
+            //all killed(finish game)
+            //make a quick transition and change the scene
+            sm.LoadScene();
+
+        }
     }
 }

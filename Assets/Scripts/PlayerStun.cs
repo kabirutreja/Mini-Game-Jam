@@ -9,6 +9,13 @@ using UnityEngine.Rendering.Universal;
 
 public class PlayerStun : MonoBehaviour
 {
+    [Header("Enemy danger effect")]
+    public float dangerStartDistance = 6f;
+    public float criticalDistance = 1.2f;
+    public float maxDangeeEffect = 0.42f;
+    public float maxDangerDesaturation = -45f;
+    public float maxDangerChromatic = 0.35f;
+    public float dangerSmoothSpeed = 8f;
     //public float safeTime = 1.5f;
     public float deathTimeScale = 0.2f;
     public bool restoreTimeAfterTransition = true;
@@ -34,6 +41,13 @@ public class PlayerStun : MonoBehaviour
     private Vignette vignette;
     private ColorAdjustments colorAdjustments;
     private ChromaticAberration chromaticAberration;
+    // Normal baseline values
+    private Color baseVigColor;
+    private float baseVigIntensity;
+    private float baseSaturation;
+    private float baseChromatic;
+    private float currentDangerFactor;
+    public GameObject go;
 
     // Start is called before the first frame update
     void Awake()
@@ -44,14 +58,31 @@ public class PlayerStun : MonoBehaviour
     }
     void Start()
     {
-        postProcessVolume.profile.TryGet(out vignette);
-        postProcessVolume.profile.TryGet(out colorAdjustments);
-        postProcessVolume.profile.TryGet(out chromaticAberration);
+        if (postProcessVolume.profile.TryGet(out vignette))
+        {
+            baseVigColor = vignette.color.value;
+            baseVigIntensity = vignette.intensity.value;
+            vignette.color.overrideState = true;
+            vignette.intensity.overrideState = true;
+        }
+        if (postProcessVolume.profile.TryGet(out colorAdjustments))
+        {
+            baseSaturation = colorAdjustments.saturation.value;
+            colorAdjustments.saturation.overrideState = true;
+        }
+
+        
+        if (postProcessVolume.profile.TryGet(out chromaticAberration))
+        {
+            baseChromatic = chromaticAberration.intensity.value;
+            chromaticAberration.intensity.overrideState = true;
+        }
     }
 
     // Update is called once per frame
     public void stun(float duration = 0f)
     {
+        go.enabled = true;
         if (isDead)
         {
             return;
@@ -131,6 +162,44 @@ public class PlayerStun : MonoBehaviour
         }
         targetCamera.transform.rotation = startCamRot;
         targetCamera.orthographicSize = startCamZoom;
+    }
+    void Update()
+    {
+        if (isDead)
+        {
+            return;
+        }
+        float closestDist = GetClosestEnemyDistance();
+        float targetDanger = Mathf.InverseLerp(dangerStartDistance, criticalDistance, closestDist);
+        currentDangerFactor = Mathf.Lerp(currentDangerFactor, targetDanger, Time.deltaTime * dangerSmoothSpeed);
+
+        
+        vignette.color.value = Color.Lerp(baseVigColor, deathVignetteColor, currentDangerFactor);
+
+        vignette.intensity.value = Mathf.Lerp(baseVigIntensity, maxDangeeEffect, currentDangerFactor);
+        colorAdjustments.saturation.value = Mathf.Lerp(baseSaturation, maxDangerDesaturation, currentDangerFactor);
+
+
+    chromaticAberration.intensity.value = Mathf.Lerp(baseChromatic, maxDangerChromatic, currentDangerFactor);
+    }
+
+    private float GetClosestEnemyDistance()
+    {
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        float minDistance = Mathf.Infinity;
+        Vector3 playerPos = transform.position;
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            float dist = Vector2.Distance(playerPos, enemies[i].transform.position);
+            if (dist < minDistance)
+            {
+                minDistance = dist;
+            }
+
+        }
+
+        return minDistance;
     }
     
 }
