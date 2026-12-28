@@ -3392,6 +3392,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: FX_Sparks
       objectReference: {fileID: 0}
+    - target: {fileID: 38369065356413428, guid: e4b5c831fd6bb9f49b4b81480a0637c7, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 38369065356413430, guid: e4b5c831fd6bb9f49b4b81480a0637c7, type: 3}
       propertyPath: looping
       value: 1
